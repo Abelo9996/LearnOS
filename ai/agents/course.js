@@ -120,8 +120,8 @@ export async function persistCourse(userId, c, level = 'intermediate') {
 
   const tags = Array.isArray(c.tags) ? c.tags : [];
   const hours = Number.isFinite(c.hours) ? c.hours : Math.max(4, c.modules.length * 3);
-  db.prepare('INSERT OR REPLACE INTO courses (slug, title, blurb, author, verified, rating, stars, forks, hours, version, tags, thumbnail_url) VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)')
-    .run(slug, c.title, c.blurb || '', 'You', 0, 0, 0, hours, 'v1.0', JSON.stringify(tags), null);
+  db.prepare('INSERT OR REPLACE INTO courses (slug, title, blurb, author, verified, rating, stars, forks, hours, version, tags, level) VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)')
+    .run(slug, c.title, c.blurb || '', 'You', 0, 0, 0, hours, 'v1.0', JSON.stringify(tags), level);
 
   let moduleCount = 0, lessonCount = 0, resourceCount = 0, assignmentCount = 0;
   const dueBase = Date.now();
