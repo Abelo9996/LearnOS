@@ -62,14 +62,32 @@ router.delete('/:id', (req, res) => {
 
 // ── Assignment submissions + LLM grading (§3.5) ──────────────────────────────
 
+// Pending submissions reserve a slot. A grading-service failure releases it for retry.
+const recordSubmission = db.transaction((assignment, body, answers = null) => {
+  if (assignment.max_attempts != null) {
+    const { used } = db.prepare(`SELECT COUNT(*) AS used FROM assignment_submissions
+      WHERE assignment_id = ? AND user_id = ?
+        AND (grade IS NOT NULL OR COALESCE(feedback_md, '') NOT LIKE '**Not graded yet.**%')`)
+      .get(assignment.id, assignment.user_id);
+    if (used >= assignment.max_attempts) {
+      return { error: true, code: 'NO_ATTEMPTS_LEFT', attemptsUsed: used, maxAttempts: assignment.max_attempts,
+        message: `You have used all ${assignment.max_attempts} attempts for this assignment.` };
+    }
+  }
+  const id = `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  db.prepare('INSERT INTO assignment_submissions (id, assignment_id, user_id, body_md, answers_json) VALUES (?, ?, ?, ?, ?)')
+    .run(id, assignment.id, assignment.user_id, body, answers);
+  return { id };
+});
+
 router.post('/:id/submit', requireAuth, (req, res) => {
   const { body_md } = req.body;
   if (!body_md) return res.status(400).json({ error: true, message: 'body_md required' });
   const a = db.prepare('SELECT * FROM assignments WHERE id = ? AND user_id = ?').get(req.params.id, req.userId);
   if (!a) return res.status(404).json({ error: true, message: 'Assignment not found' });
-  const id = `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-  db.prepare('INSERT INTO assignment_submissions (id, assignment_id, user_id, body_md) VALUES (?, ?, ?, ?)')
-    .run(id, req.params.id, req.userId, body_md);
+  const receipt = recordSubmission(a, body_md);
+  if (receipt.error) return res.status(409).json(receipt);
+  const { id } = receipt;
   // Enqueue grading job
   db.prepare("UPDATE assignments SET status = 'submitted' WHERE id = ? AND user_id = ?").run(req.params.id, req.userId);
   try { enqueueJob(req.userId, 'grade-assignment', { submissionId: id }); } catch {}
@@ -106,9 +124,9 @@ router.post('/:id/submit-steps', requireAuth, (req, res) => {
     return `### ${i + 1}. ${String(s.prompt || '').split('\n')[0]}\n${given}`;
   }).join('\n\n');
 
-  const id = `sub-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-  db.prepare('INSERT INTO assignment_submissions (id, assignment_id, user_id, body_md, answers_json) VALUES (?, ?, ?, ?, ?)')
-    .run(id, req.params.id, req.userId, transcript || '(submitted)', JSON.stringify(answers));
+  const receipt = recordSubmission(a, transcript || '(submitted)', JSON.stringify(answers));
+  if (receipt.error) return res.status(409).json(receipt);
+  const { id } = receipt;
   try { enqueueJob(req.userId, 'grade-assignment-steps', { submissionId: id }); } catch {}
   db.prepare("UPDATE assignments SET status = 'submitted' WHERE id = ? AND user_id = ?").run(req.params.id, req.userId);
   res.json({ ok: true, submission: db.prepare('SELECT id, submitted_at FROM assignment_submissions WHERE id = ?').get(id) });

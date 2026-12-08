@@ -94,7 +94,7 @@ All agents run through a single LLM layer ([`ai/llm.js`](ai/llm.js)) with two pr
 - 📚 **Courses that teach.** Every lesson opens with a concrete question, builds intuition before formalism, works a full example, names the common mistake, and ends with practice problems whose solutions stay folded until you have tried.
 - 🧑‍🏫 **A tutor that has read the lesson.** Open it beside any lesson, or select a passage and ask about exactly that. It knows the course, your level and what you got wrong in the quiz, and gives hints before answers.
 - 🧪 **Labs that check your work.** Code runs on your machine against tests; the tests themselves were proven against a reference solution before the course reached you.
-- ✅ **Quizzes, then graded work.** Practice quizzes with every answer explained, graded assignments with rubrics, and spaced review of what you missed.
+- ✅ **Quizzes, then graded work.** Practice quizzes with every answer explained, graded assignments with rubrics, and spaced review of what you missed. When an assignment sets an attempt limit, essay and interactive submissions share it. A grading-service failure leaves the attempt available for retry.
 - 🔑 **Your Claude plan or any model.** Use your Claude Pro or Max plan through Claude Code using its included allowance, or one OpenRouter key for any model, set per agent.
 - 🤝 **Courses are files.** Export a course as a single `.learnos.json`, send it, import it.
 - 💾 **Yours.** Runs on your computer, stores everything in one SQLite file, no account and no telemetry.
