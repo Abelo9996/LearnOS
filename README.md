@@ -87,7 +87,7 @@ LearnOS isn't "a platform with an AI chatbot." It's a **system of specialized AI
 | 📊 **Analytics Agent** | Tracks learning patterns and surfaces habit insights |
 | 🎯 **Profiling Agent** | Models your level, style, and goals during onboarding |
 
-All agents run through a single LLM layer ([`ai/llm.js`](ai/llm.js)) with two providers: your **Claude plan through Claude Code** ([`ai/providers/claudeCode.js`](ai/providers/claudeCode.js), no API key, no per-token bill) or **[OpenRouter](https://openrouter.ai)**, where one key unlocks every major model. Models are routed per agent, so you can, for example, write with a fast model and review with a strong one. Every call is metered.
+All agents run through a single LLM layer ([`ai/llm.js`](ai/llm.js)) with two providers: your **Claude plan through Claude Code** ([`ai/providers/claudeCode.js`](ai/providers/claudeCode.js), no API key required) or **[OpenRouter](https://openrouter.ai)**, where one key unlocks every major model. Models are routed per agent, so you can, for example, write with a fast model and review with a strong one. Every call is metered. Claude Code uses your plan allowance. If you enable usage credits with Anthropic, additional calls after a plan limit can incur charges. [Claude usage credits](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)
 
 ## ✨ What you get
 
@@ -95,7 +95,7 @@ All agents run through a single LLM layer ([`ai/llm.js`](ai/llm.js)) with two pr
 - 🧑‍🏫 **A tutor that has read the lesson.** Open it beside any lesson, or select a passage and ask about exactly that. It knows the course, your level and what you got wrong in the quiz, and gives hints before answers.
 - 🧪 **Labs that check your work.** Code runs on your machine against tests; the tests themselves were proven against a reference solution before the course reached you.
 - ✅ **Quizzes, then graded work.** Practice quizzes with every answer explained, graded assignments with rubrics, and spaced review of what you missed.
-- 🔑 **Your Claude plan or any model.** Use your Claude Pro or Max plan through Claude Code (no API key, nothing extra to pay), or one OpenRouter key for any model, set per agent.
+- 🔑 **Your Claude plan or any model.** Use your Claude Pro or Max plan through Claude Code using its included allowance, or one OpenRouter key for any model, set per agent.
 - 🤝 **Courses are files.** Export a course as a single `.learnos.json`, send it, import it.
 - 💾 **Yours.** Runs on your computer, stores everything in one SQLite file, no account and no telemetry.
 

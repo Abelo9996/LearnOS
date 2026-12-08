@@ -1,7 +1,7 @@
 /**
  * Claude subscription provider: runs the Claude Code CLI (`claude -p`) that the
  * learner is already signed in to, so LearnOS works with a Claude plan and no
- * API key or per-token bill.
+ * API key. Anthropic manages plan limits and optional usage credits.
  *
  * Selected by model slug: `claude-code/sonnet`, `claude-code/opus`,
  * `claude-code/haiku` (any alias or full model id the CLI accepts works after
