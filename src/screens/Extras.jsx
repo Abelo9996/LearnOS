@@ -899,7 +899,7 @@ export function Flashcards() {
 /**
  * Use the Claude plan the learner already pays for. LearnOS runs the Claude
  * Code CLI (`claude -p`) on this machine with their sign-in, so there is no key
- * to paste and no per-token bill.
+ * to paste. Anthropic manages the plan allowance and any usage credits.
  */
 function ClaudePlanCard({ routeModels, setRouteModels, toast }) {
   const [status, setStatus] = React.useState(null);
@@ -928,7 +928,7 @@ function ClaudePlanCard({ routeModels, setRouteModels, toast }) {
   const state = !cc ? 'checking' : !cc.installed ? 'missing' : cc.loggedIn === false ? 'signed-out' : 'ready';
   return (
     <Card style={{ padding: 18, marginBottom: 14 }}>
-      <SectionHead title="Claude subscription" subtitle="Use your Claude Pro or Max plan instead of an API key. LearnOS runs Claude Code on this computer with your sign-in, so lessons cost nothing extra." />
+      <SectionHead title="Claude subscription" subtitle="Use Claude Code with your existing sign-in. Calls use your plan allowance. If usage credits are enabled in Claude, additional usage can incur charges." />
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 0', borderTop: '1px solid var(--border)' }}>
         <Tag tone={state === 'ready' ? 'good' : state === 'checking' ? 'neutral' : 'warn'}>
           {state === 'ready' ? `Claude Code ${cc.version || ''} signed in` : state === 'checking' ? 'Checking…' : state === 'missing' ? 'Claude Code not installed' : 'Claude Code is signed out'}

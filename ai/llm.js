@@ -210,7 +210,7 @@ export async function complete(opts = {}) {
 }
 
 // The Claude subscription path: same contract as the OpenRouter path, logged
-// the same way, at zero marginal cost (the plan is already paid for).
+// with token usage. LearnOS has no Anthropic account billing data.
 async function completeWithClaudeCode({ opts, model, systemText, chat, schema }) {
   const { userId = null, agentCode = null } = opts;
   const started = Date.now();

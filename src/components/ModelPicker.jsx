@@ -26,6 +26,17 @@ export function formatPrice(m) {
   return outM != null ? `${fmt(inM)} in · ${fmt(outM)} out /M` : `${fmt(inM)} /M`;
 }
 
+// A custom slug has no catalog price. Offer it only when all prices are in scope.
+export function pickerChoices(models, { freeOnly, allowCustom, query }) {
+  const catalog = models || [];
+  const slug = query.trim();
+  const known = catalog.some(m => m.id === slug);
+  return {
+    models: freeOnly ? catalog.filter(m => m.free) : catalog,
+    customSlug: allowCustom && !freeOnly && slug && !known ? slug : null,
+  };
+}
+
 // Providers that are not OpenRouter vendors get a readable name.
 const PROVIDER_LABEL = { 'claude-code': 'Claude plan' };
 
@@ -53,12 +64,13 @@ export default function ModelPicker({
     return () => document.removeEventListener('mousedown', h);
   }, []);
 
+  const choices = React.useMemo(
+    () => pickerChoices(models, { freeOnly, allowCustom, query: q }),
+    [models, freeOnly, allowCustom, q],
+  );
   const providers = React.useMemo(() => {
     const by = new Map();
-    for (const m of models || []) {
-      // The Claude subscription has no per-token price, so it stays visible
-      // under "Free only" too.
-      if (freeOnly && !m.free && !m.subscription) continue;
+    for (const m of choices.models) {
       const p = by.get(m.provider) || { id: m.provider, count: 0, free: false, cheapest: null };
       p.count++;
       if (m.free) p.free = true;
@@ -66,7 +78,7 @@ export default function ModelPicker({
       by.set(m.provider, p);
     }
     return [...by.values()].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
-  }, [models, freeOnly]);
+  }, [choices.models]);
 
   // Turning on "Free only" can empty the provider you were looking at -
   // Anthropic has no free models, which left the panel showing "0 · No models
@@ -80,12 +92,11 @@ export default function ModelPicker({
   // makes a model to find it by name.
   const searching = q.trim().length > 0;
   const list = React.useMemo(() => {
-    let arr = models || [];
-    if (freeOnly) arr = arr.filter(m => m.free || m.subscription);
+    let arr = choices.models;
     const ql = q.trim().toLowerCase();
     if (ql) return arr.filter(m => m.id.toLowerCase().includes(ql) || (m.name || '').toLowerCase().includes(ql));
     return browse ? arr.filter(m => m.provider === browse) : [];
-  }, [models, q, freeOnly, browse]);
+  }, [choices.models, q, browse]);
 
   const selected = (models || []).find(m => m.id === value);
   const pad = size === 'lg' ? '11px 14px' : '8px 12px';
@@ -137,7 +148,7 @@ export default function ModelPicker({
               placeholder="Search all models, or pick a provider below…"
               style={{ flex: 1, minWidth: 0, padding: '6px 9px', background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--ink)', fontSize: 12, outline: 'none' }}
             />
-            <button type="button" onClick={() => setFreeOnly(f => !f)}
+            <button type="button" aria-pressed={freeOnly} onClick={() => setFreeOnly(f => !f)}
               style={{
                 flexShrink: 0, padding: '4px 9px', borderRadius: 999, fontSize: 10.5, cursor: 'pointer',
                 background: freeOnly ? 'color-mix(in oklch, var(--good) 18%, transparent)' : 'transparent',
@@ -222,10 +233,10 @@ export default function ModelPicker({
                   </span>
                 </button>
               ))}
-              {allowCustom && searching && !list.some(m => m.id === q.trim()) && (
-                <button type="button" onClick={() => { onChange(q.trim()); setOpen(false); setQ(''); }}
+              {choices.customSlug && (
+                <button type="button" onClick={() => { onChange(choices.customSlug); setOpen(false); setQ(''); }}
                   style={{ display: 'block', width: '100%', textAlign: 'left', padding: '7px 10px', background: 'transparent', border: 0, borderTop: '1px solid var(--border)', cursor: 'pointer', fontSize: 11.5, color: 'var(--brand)' }}>
-                  Use custom slug "{q.trim()}"
+                  Use custom slug "{choices.customSlug}"
                 </button>
               )}
             </div>

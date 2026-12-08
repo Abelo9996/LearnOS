@@ -377,8 +377,8 @@ export default function Onboarding({ onComplete }) {
               <div style={{ padding: 14, borderRadius: 10, border: '1px solid var(--accent-line)', background: 'var(--accent-soft)', marginBottom: 18 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 4 }}>Use your Claude plan</div>
                 <div style={{ fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.55, marginBottom: 10 }}>
-                  Claude Code {claude.version || ''} is signed in on this computer. LearnOS can run on your Claude Pro or Max
-                  plan with no API key and nothing extra to pay.
+                  Claude Code {claude.version || ''} is signed in on this computer. LearnOS uses your Claude plan’s included allowance.
+                  If usage credits are enabled, Anthropic can charge after you reach a plan limit.
                 </div>
                 <Btn variant="primary" size="sm" disabled={keyState === 'testing'} onClick={useClaudePlan}>
                   {keyState === 'testing' ? 'Connecting…' : 'Use my Claude plan'}
