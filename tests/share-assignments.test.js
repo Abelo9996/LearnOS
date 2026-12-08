@@ -10,6 +10,7 @@ const { default: share } = await import('../routes/share.js');
 const { default: assignments } = await import('../routes/assignments.js');
 const { requireAuth } = await import('../middleware/auth.js');
 const { complete } = await import('../ai/llm.js');
+const { persistCourse } = await import('../ai/agents/course.js');
 await import('../ai/agents/assessment.js');
 
 let server, base;
@@ -106,4 +107,13 @@ it('rejects a malformed assignment before creating a partial course', async () =
   expect(response.status).toBe(400);
   expect((await response.json()).message).toBe('Invalid assignment definition');
   expect(db.prepare("SELECT slug FROM courses WHERE title = 'Incomplete'").get()).toBeUndefined();
+});
+
+it('exports the level chosen for a generated course', async () => {
+  const course = await persistCourse('learner', {
+    title: 'Fixture arithmetic', modules: [{ title: 'Addition', resources: [] }],
+  }, 'beginner');
+  const response = await fetch(base + '/share/course/' + course.slug);
+  expect(response.status).toBe(200);
+  expect((await response.json()).course.level).toBe('beginner');
 });
