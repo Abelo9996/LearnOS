@@ -117,3 +117,29 @@ it('exports the level chosen for a generated course', async () => {
   expect(response.status).toBe(200);
   expect((await response.json()).course.level).toBe('beginner');
 });
+
+it('honors the shared submission budget of an imported assignment', async () => {
+  const imported = await post('/share/import', { bundleVersion: 1, course: { title: 'Practice graphs' },
+    modules: [{ title: 'Charts', lessons: [{ title: 'Plot', kind: 'project' }],
+      assignment: { title: 'Plot', kind: 'project', tasks: ['Label both axes.'], max_attempts: 2,
+        rubric: [{ criterion: 'Labels', weight: 1, excellent: 'Axes have units.' }] } }] });
+  expect(imported.status).toBe(200);
+  const id = 'as-cm-' + (await imported.json()).slug + '-0';
+  const path = '/assignments/' + id;
+  // A grading service error tells the learner to retry; it should not consume a slot.
+  db.prepare(`INSERT INTO assignment_submissions (id, assignment_id, user_id, body_md, feedback_md)
+    VALUES ('grader-outage', ?, 'learner', 'Earlier answer', '**Not graded yet.** Submit again to retry.')`).run(id);
+  complete.mockResolvedValue({ json: { per_criterion: [{ criterion: 'Labels', score: 35, why: 'Units missing.' }] } });
+  for (let i = 0; i < 2; i++) {
+    const response = await post(path + '/submit', { body_md: 'An unlabeled graph.' });
+    expect(response.status).toBe(200);
+    const submission = (await response.json()).submission;
+    await vi.waitFor(() => expect(db.prepare('SELECT grade FROM assignment_submissions WHERE id = ?').get(submission.id).grade).toBe(35));
+  }
+  for (const [endpoint, payload] of [['/submit', { body_md: 'One more graph.' }], ['/submit-steps', { answers: {} }]]) {
+    const response = await post(path + endpoint, payload);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ code: 'NO_ATTEMPTS_LEFT', attemptsUsed: 2, maxAttempts: 2 });
+  }
+  expect(db.prepare('SELECT COUNT(*) AS n FROM assignment_submissions WHERE assignment_id = ?').get(id).n).toBe(3);
+});
