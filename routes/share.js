@@ -22,6 +22,14 @@ router.use(requireAuth);
 export const BUNDLE_VERSION = 1;
 const parse = (s, fb) => { try { return s ? JSON.parse(s) : fb; } catch { return fb; } };
 
+function exportAssignment(moduleId, userId) {
+  const row = db.prepare(`SELECT title, kind, description, tasks, rubric_json, estimated_minutes, pass_threshold, max_attempts
+                          FROM assignments WHERE id = ? AND user_id = ?`).get(`as-${moduleId}`, userId);
+  if (!row) return null;
+  const { tasks, rubric_json, ...definition } = row;
+  return { ...definition, tasks: parse(tasks, []), rubric: parse(rubric_json, []) };
+}
+
 /**
  * Build the portable bundle for a course.
  *
@@ -29,7 +37,7 @@ const parse = (s, fb) => { try { return s ? JSON.parse(s) : fb; } catch { return
  * byte-for-byte what a file download would: one definition, no chance of the
  * two drifting into subtly different bundles.
  */
-export function buildBundle(slug) {
+export function buildBundle(slug, userId) {
   const course = db.prepare('SELECT * FROM courses WHERE slug = ?').get(slug);
   if (!course) return null;
 
@@ -45,6 +53,7 @@ export function buildBundle(slug) {
     modules: modules.map(m => ({
       title: m.title, summary: m.summary, order_idx: m.order_idx,
       estimated_minutes: m.estimated_minutes, objectives: parse(m.objectives, []),
+      assignment: exportAssignment(m.id, userId),
       lessons: db.prepare('SELECT * FROM module_lessons WHERE module_id = ? ORDER BY order_idx').all(m.id)
         .map(l => ({
           title: l.title, body_md: l.body_md, kind: l.kind, order_idx: l.order_idx, url: l.url,
@@ -67,7 +76,7 @@ export function buildBundle(slug) {
 
 /** GET /api/share/course/:slug, the whole course as one portable JSON bundle. */
 router.get('/course/:slug', (req, res) => {
-  const bundle = buildBundle(req.params.slug);
+  const bundle = buildBundle(req.params.slug, req.userId);
   if (!bundle) return res.status(404).json({ error: true, message: 'Course not found' });
   res.setHeader('Content-Disposition', `attachment; filename="${req.params.slug}.learnos.json"`);
   res.json(bundle);
@@ -80,9 +89,38 @@ function validateBundle(b) {
   if (b.bundleVersion !== BUNDLE_VERSION) errors.push(`Unsupported bundle version: ${b.bundleVersion ?? 'missing'} (expected ${BUNDLE_VERSION})`);
   if (!b.course?.title) errors.push('Missing course title');
   if (!Array.isArray(b.modules) || !b.modules.length) errors.push('Bundle contains no modules');
-  const lessons = (b.modules || []).flatMap(m => m.lessons || []);
+  if (!Array.isArray(b.modules)) return errors;
+  for (const m of b.modules) {
+    if (!m || typeof m !== 'object') return ['Invalid module'];
+    const a = m.assignment;
+    if (a == null) continue;
+    if (typeof a.title !== 'string' || !a.title.trim() ||
+        (a.kind != null && typeof a.kind !== 'string') ||
+        (a.description != null && typeof a.description !== 'string') ||
+        (a.tasks != null && (!Array.isArray(a.tasks) || !a.tasks.every(t => typeof t === 'string'))) ||
+        (a.rubric != null && (!Array.isArray(a.rubric) || !a.rubric.every(r => typeof r?.criterion === 'string'))) ||
+        (a.estimated_minutes != null && (!Number.isFinite(a.estimated_minutes) || a.estimated_minutes < 0)) ||
+        (a.pass_threshold != null && (!Number.isFinite(a.pass_threshold) || a.pass_threshold < 0 || a.pass_threshold > 1)) ||
+        (a.max_attempts != null && (!Number.isInteger(a.max_attempts) || a.max_attempts < 0))) {
+      errors.push('Invalid assignment definition');
+    }
+  }
+  const lessons = b.modules.flatMap(m => m.lessons || []);
   if (!lessons.length) errors.push('Bundle contains no lessons');
   return errors;
+}
+
+// Early v1 bundles carried only the visible graded lesson. Its instructions
+// give the grader the same brief the recipient can see in the lesson reader.
+function legacyAssignment(lessons) {
+  const lesson = lessons?.find(l => l.is_graded);
+  if (!lesson) return null;
+  return {
+    title: lesson.title || 'Assignment', description: lesson.body_md || '',
+    kind: lesson.kind === 'project' ? 'project' : 'homework',
+    estimated_minutes: lesson.estimated_minutes, pass_threshold: lesson.pass_threshold,
+    max_attempts: lesson.max_attempts,
+  };
 }
 
 /**
@@ -129,6 +167,15 @@ router.post('/import', (req, res) => {
             l.lab_tests ? JSON.stringify(l.lab_tests) : null);
         lessonCount++;
       });
+
+      const assignment = m.assignment ?? legacyAssignment(m.lessons);
+      if (assignment) {
+        db.prepare(`INSERT INTO assignments (id, user_id, course, title, kind, description, tasks, rubric_json,
+                    estimated_minutes, pass_threshold, max_attempts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          .run(`as-${mid}`, req.userId, c.title, assignment.title, assignment.kind || 'homework',
+            assignment.description ?? null, J(assignment.tasks), J(assignment.rubric),
+            assignment.estimated_minutes ?? 60, assignment.pass_threshold ?? null, assignment.max_attempts ?? null);
+      }
 
       (m.quiz_items || []).forEach((q, k) => {
         if (!q?.question || !Array.isArray(q.choices) || q.choices.length < 2) return;

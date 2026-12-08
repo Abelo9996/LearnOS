@@ -176,10 +176,11 @@ Frontend talks to the backend via a `/api` proxy in dev ([`vite.config.js`](vite
 ## 🤝 Sharing courses
 
 A course you generate is not trapped in your install. **Courses → Import or export**
-writes the whole thing (modules, lessons, labs, the question bank) to a single
-`.learnos.json` file. Anyone with that file gets the entire course by dropping it into
-their own LearnOS. No server, no account, no network involved. Nothing imported is
-trusted: links are re-checked, and imported questions arrive unverified.
+writes modules, lessons, labs, the question bank, and assignment instructions and rubrics
+to a single `.learnos.json` file. Anyone can import it into their own LearnOS and start
+the assignments fresh. Grades, submissions, due dates, and progress stay on the original
+install. Older bundles use the instructions saved in the graded lesson.
+File sharing works offline. On import, links are checked and questions start unverified.
 
 ## 🔒 Security
 
