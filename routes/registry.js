@@ -193,7 +193,7 @@ router.post('/publish/:slug', async (req, res) => {
 
   try {
     const { buildBundle } = await import('./share.js');
-    const bundle = buildBundle(course.slug);
+    const bundle = buildBundle(course.slug, req.userId);
     if (!bundle) return res.status(404).json({ error: true, message: 'Course not found' });
 
     const out = await call(c.url, '/publish', {

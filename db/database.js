@@ -264,9 +264,6 @@ try { db.exec("ALTER TABLE module_lessons ADD COLUMN lab_tests_json TEXT"); } ca
 // decisively beats generated material. Every quiz item therefore carries a
 // verification state, and anything disputed or reported is kept out of graded
 // assessment until it is resolved.
-try { db.exec("ALTER TABLE quiz_items ADD COLUMN verification_status TEXT DEFAULT 'unverified'"); } catch {}
-try { db.exec("ALTER TABLE quiz_items ADD COLUMN verification_note TEXT"); } catch {}
-try { db.exec("ALTER TABLE quiz_items ADD COLUMN verified_at TEXT"); } catch {}
 // Which verified sources a generated lesson was grounded in, so a learner can
 // check the claim rather than trusting it.
 try { db.exec("ALTER TABLE module_lessons ADD COLUMN sources_json TEXT"); } catch {}
@@ -338,6 +335,10 @@ try {
   db.exec("CREATE INDEX IF NOT EXISTS idx_quiz_items_module ON quiz_items(module_id)");
   db.exec("CREATE INDEX IF NOT EXISTS idx_quiz_items_course ON quiz_items(course_slug)");
 } catch (e) { console.log('quiz_items migration:', e.message); }
+// Both fresh installs and existing banks need these fields before the first export.
+try { db.exec("ALTER TABLE quiz_items ADD COLUMN verification_status TEXT DEFAULT 'unverified'"); } catch {}
+try { db.exec("ALTER TABLE quiz_items ADD COLUMN verification_note TEXT"); } catch {}
+try { db.exec("ALTER TABLE quiz_items ADD COLUMN verified_at TEXT"); } catch {}
 
 // In-lesson retrieval practice, Coursera poses questions mid-lecture and answers
 // them in the next video; we attach them to the lesson at a position.
