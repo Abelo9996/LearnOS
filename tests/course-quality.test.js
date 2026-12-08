@@ -139,6 +139,23 @@ describe('quiz items', () => {
     expect(shuffleChoices(q)).toBe(q);
   });
 
+  it('preserves the keyed choice when removing blanks before shuffling', () => {
+    const choices = [' ', ' four ', ' five ', 'six', ''];
+    for (const [index, answer] of [[1, 'four'], [2, 'five'], [3, 'six']]) {
+      const [q] = cleanQuizItems([{ ...item('Pick a number', index), choices }]);
+      expect(q.choices).toHaveLength(3);
+      expect(q.choices[q.answer_idx]).toBe(answer);
+    }
+  });
+
+  it('drops blank answers and items whose positional explanation would shift', () => {
+    const choices = [' ', 'four', 'five', 'six'];
+    expect(cleanQuizItems([
+      { ...item('Blank key', 0), choices },
+      { ...item('By position', 2, 'The third choice is right.'), choices },
+    ])).toEqual([]);
+  });
+
   it('drops malformed items', () => {
     const out = cleanQuizItems([
       { ...item('Dup?'), choices: ['a', 'a', 'b', 'c'] },
