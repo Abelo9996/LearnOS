@@ -157,15 +157,20 @@ export function shuffleChoices(q) {
 
 /** Normalize quiz items and drop malformed ones. */
 export function cleanQuizItems(items) {
-  return (Array.isArray(items) ? items : []).filter((q) => {
-    if (!q || !q.question || !Array.isArray(q.choices)) return false;
-    const choices = q.choices.map(c => String(c).trim()).filter(Boolean);
-    if (choices.length < 3 || new Set(choices.map(c => c.toLowerCase())).size !== choices.length) return false;
-    if (!Number.isInteger(q.answer_idx) || q.answer_idx < 0 || q.answer_idx >= choices.length) return false;
-    if (/all of the above|none of the above/i.test(choices.join(' '))) return false;
-    q.choices = choices;
-    return true;
-  }).map(shuffleChoices);
+  const cleaned = [];
+  for (const q of Array.isArray(items) ? items : []) {
+    if (!q?.question || !Array.isArray(q.choices) || !Number.isInteger(q.answer_idx)) continue;
+    const original = q.choices.map(c => String(c).trim());
+    const answer = original[q.answer_idx];
+    if (!answer) continue;
+
+    const choices = original.filter(Boolean);
+    if (choices.length < 3 || new Set(choices.map(c => c.toLowerCase())).size !== choices.length) continue;
+    if (/all of the above|none of the above/i.test(choices.join(' '))) continue;
+    if (choices.length !== original.length && POSITIONAL.test(q.explanation || '')) continue;
+    cleaned.push(shuffleChoices({ ...q, choices, answer_idx: choices.indexOf(answer) }));
+  }
+  return cleaned;
 }
 
 /** An independent model answers every item without the key; disagreements are dropped. */
