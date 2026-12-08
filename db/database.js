@@ -298,18 +298,6 @@ try { db.exec("ALTER TABLE roadmap_nodes ADD COLUMN skills TEXT"); } catch {}
 try { db.exec("ALTER TABLE roadmap_nodes ADD COLUMN course_topic TEXT"); } catch {}
 try { db.exec("ALTER TABLE roadmap_nodes ADD COLUMN build_status TEXT"); } catch {}
 
-// ── M3: two-tier assessment (spec §3.2) ─────────────────────────────────────
-// Coursera separates ungraded practice (unlimited attempts, explanations shown)
-// from graded assessment (attempt-limited, pass threshold, counts toward
-// progression). quiz_attempts needs to know which it was, which module/lesson it
-// belonged to, which attempt number it is, and whether it passed.
-try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN module_id TEXT"); } catch {}
-try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN lesson_id TEXT"); } catch {}
-try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN course_slug TEXT"); } catch {}
-try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN mode TEXT DEFAULT 'practice'"); } catch {}
-try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN attempt_no INTEGER DEFAULT 1"); } catch {}
-try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN passed INTEGER DEFAULT 0"); } catch {}
-
 // Staged course generation is long-running (one LLM call per module), so jobs
 // report incremental progress instead of looking hung.
 try { db.exec("ALTER TABLE agent_jobs ADD COLUMN progress REAL"); } catch {}
@@ -654,6 +642,19 @@ try {
   )`);
   db.exec("CREATE INDEX IF NOT EXISTS idx_quiz_attempts_user ON quiz_attempts(user_id, created_at)");
 } catch (e) { console.log('quiz_attempts migration:', e.message); }
+
+// ── M3: two-tier assessment (spec §3.2) ─────────────────────────────────────
+// Coursera separates ungraded practice (unlimited attempts, explanations shown)
+// from graded assessment (attempt-limited, pass threshold, counts toward
+// progression). quiz_attempts needs to know which it was, which module/lesson it
+// belonged to, which attempt number it is, and whether it passed.
+try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN module_id TEXT"); } catch {}
+try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN lesson_id TEXT"); } catch {}
+try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN course_slug TEXT"); } catch {}
+try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN mode TEXT DEFAULT 'practice'"); } catch {}
+try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN attempt_no INTEGER DEFAULT 1"); } catch {}
+try { db.exec("ALTER TABLE quiz_attempts ADD COLUMN passed INTEGER DEFAULT 0"); } catch {}
+
 // `source` marks AN-inserted remedial nodes. The replan path INSERTed into it
 // while the column did not exist, so every re-plan threw (swallowed) and the
 // "Suggested by AN" highlight could never appear.
