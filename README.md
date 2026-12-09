@@ -2,7 +2,7 @@
   <h1 align="center">🎓 LearnOS</h1>
   <p align="center"><strong>The Open-Source AI University</strong></p>
   <p align="center">
-    What if Coursera was rebuilt from scratch, with AI agents instead of pre-recorded lectures?
+    Pick a subject. Learn it through worked examples, practice, and a tutor who knows the lesson you’re on.
   </p>
 </p>
 
