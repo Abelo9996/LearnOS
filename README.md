@@ -37,6 +37,9 @@
   <br><em>A generated lesson: course outline on the left, LaTeX, runnable code, worked examples, practice with folded solutions</em>
 </p>
 
+**Try a five-minute lesson.** [Download the bus-trip course](https://raw.githubusercontent.com/Abelo9996/LearnOS/main/examples/typical-trip.learnos.json) and save it as **typical-trip.learnos.json**. In your running LearnOS, choose **Courses → Import or export → choose a file**. Open **How long is a typical trip? → When one bus is late**, try the four travel times, then open **Show solution** to check your answer. Reading the sample works without a model. To share a variation, change the numbers and explanation in the [course file](examples/typical-trip.learnos.json).
+
+
 <p align="center">
   <img src="docs/screenshots/tutor.png" alt="The tutor beside a lesson" width="100%">
   <br><em>The tutor sits beside the lesson it has read; select any passage to ask about it</em>
