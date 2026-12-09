@@ -289,7 +289,7 @@ export default function LessonReader({ course, modules, lesson, completedIds, on
           )}
 
           {current.is_graded ? (
-            <SubmissionPanel assignmentId={`as-${current._moduleId}`} lessonId={current.id}
+            <SubmissionPanel key={current._moduleId} assignmentId={`as-${current._moduleId}`} lessonId={current.id}
               onPassed={() => { onCompleted && onCompleted(); toast('Passed · lesson complete · +50 XP', 'success'); }}
               quiz={current.kind === 'graded_quiz' ? (
                 <QuizCallout lesson={current} moduleId={current._moduleId} meta={meta} openModal={openModal} closeModal={closeModal}
