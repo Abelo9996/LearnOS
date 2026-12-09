@@ -1,0 +1,25 @@
+{
+  "bundleVersion": 1,
+  "course": {
+    "title": "How long is a typical trip?",
+    "blurb": "Compare the mean and median of four travel times.",
+    "level": "beginner",
+    "outcomes": [
+      "Calculate the mean and median and interpret a long delay."
+    ]
+  },
+  "modules": [
+    {
+      "title": "Describe four trips",
+      "estimated_minutes": 5,
+      "lessons": [
+        {
+          "title": "When one bus is late",
+          "kind": "reading",
+          "estimated_minutes": 5,
+          "body_md": "Four people timed the same bus route. Three arrived in about ten minutes. One waited much longer. Which number would you put on a sign to describe a typical trip?\n\n## A worked example\n\nSort the travel times: **8, 10, 12, 50 minutes**. The mean is (8 + 10 + 12 + 50) / 4 = **20 minutes**. For the median, average the two middle times: (10 + 12) / 2 = **11 minutes**.\n\nIf the last trip had taken 90 minutes, the mean would rise to 30. The middle two times would still be 10 and 12.\n\n## Try it\n\nA different route takes **6, 7, 9, 38 minutes**. What are the mean and the median? Which would you tell a friend who asks how long a typical trip takes?\n\n> [!SOLUTION]\n> The mean is (6 + 7 + 9 + 38) / 4 = **15 minutes**. The median is (7 + 9) / 2 = **8 minutes**. Eight minutes describes the middle of this sample. Tell your friend about the 38-minute trip too if being late matters.\n"
+        }
+      ]
+    }
+  ]
+}

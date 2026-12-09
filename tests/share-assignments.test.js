@@ -1,11 +1,16 @@
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import express from 'express';
+import { readFileSync } from 'node:fs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import MarkdownText from '../src/components/Markdown.jsx';
 import { once } from 'node:events';
 
 vi.mock('../ai/llm.js', () => ({ complete: vi.fn() }));
 process.env.LEARNOS_DB = ':memory:';
 process.env.LEARNOS_LOCAL_USER = 'learner';
 const { default: db } = await import('../db/database.js');
+const { default: courses } = await import('../routes/courses.js');
 const { default: share } = await import('../routes/share.js');
 const { default: assignments } = await import('../routes/assignments.js');
 const { requireAuth } = await import('../middleware/auth.js');
@@ -18,6 +23,7 @@ beforeAll(async () => {
   const app = express();
   app.use(express.json());
   app.use('/share', share);
+  app.use('/courses', courses);
   app.use('/assignments', requireAuth, assignments);
   server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -142,4 +148,23 @@ it('honors the shared submission budget of an imported assignment', async () => 
     expect(await response.json()).toMatchObject({ code: 'NO_ATTEMPTS_LEFT', attemptsUsed: 2, maxAttempts: 2 });
   }
   expect(db.prepare('SELECT COUNT(*) AS n FROM assignment_submissions WHERE assignment_id = ?').get(id).n).toBe(3);
+});
+
+it('opens the README sample with its exercise visible and its solution folded', async () => {
+  const file = new URL('../examples/typical-trip.learnos.json', import.meta.url);
+  const response = await post('/share/import', { bundle: JSON.parse(readFileSync(file, 'utf8')) });
+  expect(response.status).toBe(200);
+  const { slug, lessons } = await response.json();
+  expect(lessons).toBe(1);
+  const modules = await fetch(base + '/courses/' + slug + '/modules');
+  expect(modules.status).toBe(200);
+  const [module] = await modules.json();
+  const [lesson] = module.lessons;
+  expect(lesson.title).toBe('When one bus is late');
+  const html = renderToStaticMarkup(React.createElement(MarkdownText, { text: lesson.body_md }));
+  const [exercise, solution] = html.split('<details');
+  expect(exercise).toContain('6, 7, 9, 38 minutes');
+  expect(solution).toMatch(/^\s*(?:style=|>)/);
+  expect(solution).toMatch(/Show (?:<!-- -->)?solution/);
+  expect(solution).toContain('8 minutes');
 });
