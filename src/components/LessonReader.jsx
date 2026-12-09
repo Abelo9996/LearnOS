@@ -1,3 +1,4 @@
+import { pollAssignmentGrade } from '../pollAssignmentGrade.js';
 import React from 'react';
 import { I } from './Icons';
 import { Btn } from './UI';
@@ -431,23 +432,31 @@ function SubmissionPanel({ assignmentId, lessonId, onPassed, quiz }) {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState(null);
   const [editing, setEditing] = React.useState(false);
-  const poll = React.useRef(null);
+  const passedCallback = React.useRef(onPassed);
+  React.useEffect(() => { passedCallback.current = onPassed; }, [onPassed]);
+  React.useEffect(() => {
+    let active = true;
+    API.getAssignmentSubmission(assignmentId)
+      .then(result => { if (active) setState(result); })
+      .catch(() => { if (active) setState({ status: 'none' }); });
+    return () => { active = false; };
+  }, [assignmentId]);
 
-  const load = React.useCallback(() => API.getAssignmentSubmission(assignmentId).then(r => { setState(r); return r; }).catch(() => setState({ status: 'none' })), [assignmentId]);
-  React.useEffect(() => { load(); return () => clearInterval(poll.current); }, [load]);
-
-  const watch = () => {
-    clearInterval(poll.current);
-    const started = Date.now();
-    poll.current = setInterval(async () => {
-      const r = await load();
-      if (r?.status === 'graded' || r?.status === 'failed' || Date.now() - started > 240_000) {
-        clearInterval(poll.current);
-        setBusy(false);
-        if (r?.status === 'graded' && r.submission?.grade >= 80) onPassed && onPassed();
-      }
-    }, 3000);
-  };
+  const waitingForGrade = state?.status === 'pending';
+  React.useEffect(() => {
+    if (!waitingForGrade) return;
+    return pollAssignmentGrade(
+      () => API.getAssignmentSubmission(assignmentId),
+      result => {
+        setState(result);
+        if (result.status === 'graded' && result.submission?.grade >= 80) passedCallback.current?.();
+      },
+      () => {
+        setState({ status: 'unknown' });
+        setError('Grading is taking longer than expected. Reopen this assignment to check its status.');
+      },
+    );
+  }, [assignmentId, waitingForGrade]);
 
   const submit = async () => {
     if (!text.trim() || busy) return;
@@ -456,7 +465,7 @@ function SubmissionPanel({ assignmentId, lessonId, onPassed, quiz }) {
       await API.submitAssignment(assignmentId, text.trim());
       setEditing(false);
       setState({ status: 'pending' });
-      watch();
+      setBusy(false);
     } catch (e) { setError(e.message || 'Could not submit.'); setBusy(false); }
   };
   const onEdit = (v) => { setText(v); try { localStorage.setItem(draftKey, v); } catch {} };
@@ -499,7 +508,7 @@ function SubmissionPanel({ assignmentId, lessonId, onPassed, quiz }) {
             placeholder="Write your answer here. Markdown works: headings, lists, $LaTeX$, and ``` code blocks." />
           {error && <div className="tutor-error" style={{ margin: '8px 0 0' }}>{error}</div>}
           <div className="submit-actions">
-            <Btn variant="primary" size="md" disabled={!text.trim()} onClick={submit}>Submit for grading</Btn>
+            <Btn variant="primary" size="md" disabled={!state || !text.trim()} onClick={submit}>Submit for grading</Btn>
             <span className="reader-hint">{text.trim() ? `${text.trim().split(/\s+/).length} words` : 'Your draft is saved as you type.'}</span>
           </div>
         </>
