@@ -451,9 +451,10 @@ function SubmissionPanel({ assignmentId, lessonId, onPassed, quiz }) {
 
   const submit = async () => {
     if (!text.trim() || busy) return;
-    setBusy(true); setError(null); setEditing(false);
+    setBusy(true); setError(null);
     try {
       await API.submitAssignment(assignmentId, text.trim());
+      setEditing(false);
       setState({ status: 'pending' });
       watch();
     } catch (e) { setError(e.message || 'Could not submit.'); setBusy(false); }
