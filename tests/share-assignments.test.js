@@ -168,3 +168,13 @@ it('opens the README sample with its exercise visible and its solution folded', 
   expect(solution).toMatch(/Show (?:<!-- -->)?solution/);
   expect(solution).toContain('8 minutes');
 });
+
+it('reads the newest revision when two submissions share a timestamp', async () => {
+  db.prepare("INSERT INTO assignments (id, user_id, title, course) VALUES ('tie', 'learner', 'Revise', 'History')").run();
+  const submit = db.prepare(`INSERT INTO assignment_submissions
+    (id, assignment_id, user_id, body_md, submitted_at, grade) VALUES (?, 'tie', 'learner', ?, '2026-01-01 12:00:00', ?)`);
+  submit.run('first-tied', 'draft', 49);
+  submit.run('second-tied', 'revision', 82);
+  const result = await (await fetch(base + '/assignments/tie/submission')).json();
+  expect(result).toMatchObject({status: 'graded', submission: {id: 'second-tied', grade: 82}});
+});
