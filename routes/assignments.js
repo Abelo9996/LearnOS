@@ -97,7 +97,7 @@ router.post('/:id/submit', requireAuth, (req, res) => {
 });
 
 router.get('/:id/submission', requireAuth, (req, res) => {
-  const sub = db.prepare('SELECT * FROM assignment_submissions WHERE assignment_id = ? AND user_id = ? ORDER BY submitted_at DESC LIMIT 1').get(req.params.id, req.userId);
+  const sub = db.prepare('SELECT * FROM assignment_submissions WHERE assignment_id = ? AND user_id = ? ORDER BY submitted_at DESC, rowid DESC LIMIT 1').get(req.params.id, req.userId);
   if (!sub) return res.json({ status: 'none' });
   const failed = sub.grade == null && /^\*\*Not graded yet\.\*\*/.test(sub.feedback_md || '');
   let rubric = [];
