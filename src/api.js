@@ -1,12 +1,12 @@
 // LearnOS is single-user and self-hosted, there is no login, so requests carry
 // no auth token. The server resolves the one local user on every request.
 const API = {
-  async request(method, path, body) {
+  async request(method, path, body, signal) {
     const headers = { 'Content-Type': 'application/json' };
     let res;
     try {
       res = await fetch(`/api${path}`, {
-        method, headers,
+        method, headers, signal,
         body: body ? JSON.stringify(body) : undefined,
       });
     } catch {
@@ -235,7 +235,7 @@ const API = {
 
   // ── Assignment submissions (§3.5) ──────────────────────────────────────────
   submitAssignment:    (id, body_md) => API.post(`/assignments/${id}/submit`, { body_md }),
-  getAssignmentSubmission: (id) => API.get(`/assignments/${id}/submission`),
+  getAssignmentSubmission: (id, signal) => API.request('GET', `/assignments/${id}/submission`, undefined, signal),
 
   // ── Schedule due (§3.8) ────────────────────────────────────────────────────
   getScheduleDue:      () => API.get('/schedule/due'),

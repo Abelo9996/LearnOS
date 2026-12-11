@@ -11,6 +11,7 @@ it('ignores a passing result that arrives after leaving the assignment', async (
   const stop = pollAssignmentGrade(read, onGrade, vi.fn());
   await vi.advanceTimersByTimeAsync(3000);
   stop();
+  expect(read.mock.calls[0][0].aborted).toBe(true);
   finish({ status: 'graded', submission: { grade: 91 } });
   await vi.advanceTimersByTimeAsync(6000);
   expect(onGrade).not.toHaveBeenCalled();
@@ -46,6 +47,7 @@ it('shows a timeout even when the grade request never returns', async () => {
   pollAssignmentGrade(read, onGrade, onTimeout);
   await vi.advanceTimersByTimeAsync(240_000);
   expect(onTimeout).toHaveBeenCalledTimes(1);
+  expect(read.mock.calls[0][0].aborted).toBe(true);
   finish({ status: 'graded', submission: { grade: 91 } });
   await vi.advanceTimersByTimeAsync(6000);
   expect(onGrade).not.toHaveBeenCalled();

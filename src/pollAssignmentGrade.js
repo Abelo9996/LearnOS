@@ -5,6 +5,7 @@ export function assignmentGradingFailure(result) {
 }
 
 export function pollAssignmentGrade(read, onResult, onTimeout, { interval = 3000, timeout = 240_000 } = {}) {
+  const request = new AbortController();
   let active = true;
   let timer = setTimeout(check, interval);
   const deadline = setTimeout(() => {
@@ -15,7 +16,7 @@ export function pollAssignmentGrade(read, onResult, onTimeout, { interval = 3000
   async function check() {
     let result;
     try {
-      result = await read();
+      result = await read(request.signal);
     } catch {
       // A transient network failure can recover on the next poll.
     }
@@ -30,6 +31,7 @@ export function pollAssignmentGrade(read, onResult, onTimeout, { interval = 3000
 
   function stop() {
     active = false;
+    request.abort();
     clearTimeout(timer);
     clearTimeout(deadline);
   }

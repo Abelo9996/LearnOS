@@ -271,7 +271,7 @@ function AssignmentExam({ a, onClose }) {
       await API.submitAssignment(a.id, submission.trim());
       setGradingFailure(null);
       toast('Submitted, the Assessment agent is grading your work…', 'info');
-      const poll = await waitForAssignmentGrade(() => API.getAssignmentSubmission(a.id), 60_000);
+      const poll = await waitForAssignmentGrade(signal => API.getAssignmentSubmission(a.id, signal), 60_000);
       if (poll?.status === 'failed') {
         setGradingFailure(assignmentGradingFailure(poll));
         return;
@@ -487,7 +487,7 @@ function StepAssignment({ a, onClose }) {
       await API.submitAssignmentSteps(a.id, answers);
       setGradingFailure(null);
       toast('Submitted, grading each step…', 'info');
-      const poll = await waitForAssignmentGrade(() => API.getAssignmentSubmission(a.id), 80_000);
+      const poll = await waitForAssignmentGrade(signal => API.getAssignmentSubmission(a.id, signal), 80_000);
       if (poll?.status === 'failed') {
         setGradingFailure(assignmentGradingFailure(poll));
         return;
