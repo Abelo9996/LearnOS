@@ -33,3 +33,20 @@ it('retries after a transient failure', async () => {
   await vi.advanceTimersByTimeAsync(2000);
   expect(await result).toMatchObject({ roadmapId: 'pathway', stages: 3 });
 });
+
+
+it.each([401, 403])('surfaces poll access failure %i without a second generation', async (status) => {
+  vi.useFakeTimers();
+  vi.spyOn(API, 'planSpecialization').mockResolvedValue({ jobId: 'current-job' });
+  const getJob = vi.spyOn(API, 'getJob').mockRejectedValue(
+    Object.assign(new Error('Access denied'), { status })
+  );
+  const fallback = vi.spyOn(API, 'genRoadmap');
+  const result = expect(generatePathway({ goal: 'Statistics' })).rejects.toThrow(
+    'You no longer have access to this generation job. Sign in and try again.'
+  );
+  await vi.advanceTimersByTimeAsync(1000);
+  await result;
+  expect(getJob).toHaveBeenCalledTimes(1);
+  expect(fallback).not.toHaveBeenCalled();
+});

@@ -29,6 +29,9 @@ async function pollJob(jobId, { tries, everyMs, onProgress }) {
       if (error?.status === 404) {
         throw new Error('The generation job is no longer available. Start a new pathway.');
       }
+      if (error?.status === 401 || error?.status === 403) {
+        throw new Error('You no longer have access to this generation job. Sign in and try again.');
+      }
       // Retry temporary service or connection errors.
       continue;
     }
