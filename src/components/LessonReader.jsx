@@ -446,7 +446,7 @@ function SubmissionPanel({ assignmentId, lessonId, onPassed, quiz }) {
   React.useEffect(() => {
     if (!waitingForGrade) return;
     return pollAssignmentGrade(
-      () => API.getAssignmentSubmission(assignmentId),
+      signal => API.getAssignmentSubmission(assignmentId, signal),
       result => {
         setState(result);
         if (result.status === 'graded' && result.submission?.grade >= 80) passedCallback.current?.();
