@@ -48,6 +48,8 @@ A course is not one big prompt. [`ai/agents/courseBuilder.js`](../ai/agents/cour
 Each build stores a report of revisions, review findings and code runs. A build that leaves modules empty says so, and **Finish building** completes them with the same pipeline.
 
 
+<a id="-architecture"></a>
+
 ## 🏛️ Architecture
 
 Single Node service: Express serves both the REST API and the built React SPA.
