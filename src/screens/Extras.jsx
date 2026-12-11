@@ -235,6 +235,7 @@ function AssignmentExam({ a, onClose }) {
   const [checked, setChecked] = React.useState(() => (a.tasks || []).map(() => a.status === 'graded'));
   const [grading, setGrading] = React.useState(false);
   const [feedback, setFeedback] = React.useState(null);
+  const [gradingFailure, setGradingFailure] = React.useState(null);
   const isGraded = a.status === 'graded';
   const isCoding = a.kind === 'coding';
   const meta = EXAM_KIND[a.kind] || { label: 'Assignment', color: 'var(--brand)', icon: 'book' };
@@ -248,6 +249,7 @@ function AssignmentExam({ a, onClose }) {
     API.getAssignmentSubmission(a.id).then(res => {
       if (!alive || !res?.submission) return;
       if (res.submission.body_md && !draft) setSubmission(res.submission.body_md);
+      if (res.status === 'failed') setGradingFailure(res.submission.feedback_md);
       if (res.status === 'graded' && res.submission.grade != null) {
         let rubric = []; try { rubric = JSON.parse(res.submission.rubric_json || '[]'); } catch {}
         setFeedback({ grade: res.submission.grade, feedback_md: res.submission.feedback_md, rubric });
@@ -264,11 +266,16 @@ function AssignmentExam({ a, onClose }) {
     setGrading(true);
     try {
       await API.submitAssignment(a.id, submission.trim());
+      setGradingFailure(null);
       toast('Submitted, the Assessment agent is grading your work…', 'info');
       let graded = null;
       for (let i = 0; i < 30; i++) {
         await new Promise(r => setTimeout(r, 2000));
         const poll = await API.getAssignmentSubmission(a.id).catch(() => null);
+        if (poll?.status === 'failed') {
+          setGradingFailure(poll.submission?.feedback_md || 'Grading failed. You can retry your submission.');
+          return;
+        }
         if (poll?.status === 'graded') { graded = poll.submission; break; }
       }
       if (graded) {
@@ -359,7 +366,8 @@ function AssignmentExam({ a, onClose }) {
             </div>
           </Card>
 
-          {feedback?.feedback_md && !grading && (
+          {gradingFailure && <div className="tutor-error" role="alert"><MarkdownText text={gradingFailure} /></div>}
+          {feedback?.feedback_md && !grading && !gradingFailure && (
             <Card style={{ padding: 20, animation: 'pageEnter var(--dur-normal) var(--ease-out)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
                 <Ring value={(grade || 0) / 100} size={56} sw={6} color={gradeColor} label={grade != null ? `${grade}%` : '…'} />
@@ -437,6 +445,7 @@ function StepAssignment({ a, onClose }) {
   const [answers, setAnswers] = React.useState({});
   const [grading, setGrading] = React.useState(false);
   const [result, setResult]   = React.useState(null); // { grade, feedback_md, rubric, steps_result }
+  const [gradingFailure, setGradingFailure] = React.useState(null);
   const graded = !!result;
 
   React.useEffect(() => {
@@ -447,6 +456,7 @@ function StepAssignment({ a, onClose }) {
     API.getAssignmentSubmission(a.id).then(res => {
       if (!alive || !res?.submission) return;
       const sub = res.submission;
+      if (res.status === 'failed') setGradingFailure(sub.feedback_md);
       let saved = {}; try { saved = JSON.parse(sub.answers_json || '{}'); } catch {}
       if (Object.keys(saved).length && !Object.keys(draft).length) setAnswers(saved);
       if (res.status === 'graded' && sub.grade != null) {
@@ -475,11 +485,16 @@ function StepAssignment({ a, onClose }) {
     setGrading(true);
     try {
       await API.submitAssignmentSteps(a.id, answers);
+      setGradingFailure(null);
       toast('Submitted, grading each step…', 'info');
       let final = null;
       for (let i = 0; i < 40; i++) {
         await stepSleep(2000);
         const poll = await API.getAssignmentSubmission(a.id).catch(() => null);
+        if (poll?.status === 'failed') {
+          setGradingFailure(poll.submission?.feedback_md || 'Grading failed. You can retry your submission.');
+          return;
+        }
         if (poll?.status === 'graded') { final = poll.submission; break; }
       }
       if (final) {
@@ -524,6 +539,7 @@ function StepAssignment({ a, onClose }) {
         </div>
       </Card>
 
+      {gradingFailure && <div className="tutor-error" role="alert"><MarkdownText text={gradingFailure} /></div>}
       {result?.feedback_md && (
         <Card style={{ padding: 20, marginBottom: 16, animation: 'pageEnter var(--dur-normal) var(--ease-out)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
