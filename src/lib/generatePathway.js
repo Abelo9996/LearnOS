@@ -22,7 +22,16 @@ const KEY_PROBLEM = /key|NO_KEY|401|402|403|credit|limit exceeded|insufficient/i
 async function pollJob(jobId, { tries, everyMs, onProgress }) {
   for (let i = 0; i < tries; i++) {
     await new Promise(r => setTimeout(r, everyMs));
-    const job = await API.getJob(jobId).catch(() => null);
+    let job;
+    try {
+      job = await API.getJob(jobId);
+    } catch (error) {
+      if (error?.status === 404) {
+        throw new Error('The generation job is no longer available. Start a new pathway.');
+      }
+      // Retry temporary service or connection errors.
+      continue;
+    }
     if (job && onProgress) onProgress(job.progress ?? null, job.progress_msg || null);
     if (job?.status === 'done') return job.result;
     if (job?.status === 'failed') throw new Error(job.error || 'Generation failed');
