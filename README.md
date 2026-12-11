@@ -7,7 +7,7 @@ Local course builder for independent learners. Generate lessons, exercises and q
   <img src="docs/workflow.gif" alt="A LearnOS lesson on Palmer Penguins opens the practice question and reveals the worked answer." width="880">
 </picture>
 
-**Try the recorded lesson.** [Download the Palmer Penguins course](https://raw.githubusercontent.com/Abelo9996/LearnOS/main/examples/palmer-penguins.learnos.json). In LearnOS, choose **Courses → Import or export → choose a file**. Open the lesson and press **Show answer** after trying the exercise. It works without a model key. [Start LearnOS locally](#️-quick-start).
+**Try the recorded lesson.** [Download the Palmer Penguins course](https://raw.githubusercontent.com/Abelo9996/LearnOS/main/examples/palmer-penguins.learnos.json). In LearnOS, choose **Courses → Import or export → choose a file**. Open the lesson and press **Show answer** after trying the exercise. It works without a model key. [Start LearnOS locally](#quick-start).
 
 <details>
 <summary>See the course outline and tutor</summary>
@@ -57,6 +57,8 @@ LearnOS builds courses for an individual goal and level. See the roles of the cu
 ## 🔬 How a course is made
 
 [🔬 How a course is made in the reference](docs/REFERENCE.md#-how-a-course-is-made).
+
+<a id="quick-start"></a>
 
 ## 🏗️ Quick Start
 
