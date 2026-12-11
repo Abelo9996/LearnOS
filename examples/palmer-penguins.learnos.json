@@ -1,0 +1,25 @@
+{
+  "bundleVersion": 1,
+  "course": {
+    "title": "Read the Palmer Penguins data",
+    "blurb": "Use a real field dataset to tell an unmeasured penguin apart from a zero.",
+    "level": "beginner",
+    "outcomes": [
+      "Compute a median from observed values and report the missing count."
+    ]
+  },
+  "modules": [
+    {
+      "title": "Describe a measurement",
+      "estimated_minutes": 5,
+      "lessons": [
+        {
+          "title": "Leave missing measurements out of the median",
+          "kind": "reading",
+          "estimated_minutes": 5,
+          "body_md": "The Palmer Station research team recorded body mass for 342 of the 344 penguins in the public [Palmer Penguins dataset](https://allisonhorst.github.io/palmerpenguins/).\n\n> [!example]\n> The 342 observed masses have a median of **4,050 g**. The middle half of those measurements runs from **3,550 g to 4,750 g**.\n\n> [!question]\n> Two rows have a missing body mass. Should those rows enter the median calculation as zero grams?\n\n> [!answer]\n> No. A missing value means there is no measurement. Leave both rows out of the median, then report **342 observed and 2 missing** alongside it. Writing zero would invent two measurements.\n\nDownload the [pinned CSV](https://raw.githubusercontent.com/allisonhorst/palmerpenguins/8957207b78d6ccd1b4654a9dd9c9041b657478ab/inst/extdata/penguins.csv). In Python, use `csv.DictReader` and ignore rows where `body_mass_g` is `NA`. Apply `statistics.median` to the remaining integers.\n"
+        }
+      ]
+    }
+  ]
+}

@@ -2,10 +2,12 @@
 
 Local course builder for independent learners. Generate lessons, exercises and quizzes, or import a ready-made course and try one lesson in LearnOS.
 
-<p align="center">
-  <img src="docs/screenshots/lesson.png" alt="A lesson with the course outline" width="100%">
-  <br><em>A generated lesson: course outline on the left, LaTeX, runnable code, worked examples, practice with folded solutions</em>
-</p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/penguins-lesson.png">
+  <img src="docs/workflow.gif" alt="A LearnOS lesson on Palmer Penguins opens the practice question and reveals the worked answer." width="880">
+</picture>
+
+**Try the recorded lesson.** [Download the Palmer Penguins course](examples/palmer-penguins.learnos.json) and import it from **Courses → Import and export**. The lesson uses measured body mass and works without a model key.
 
 **Try a five-minute lesson.** [Download the bus-trip course](https://raw.githubusercontent.com/Abelo9996/LearnOS/main/examples/typical-trip.learnos.json) and save it as **typical-trip.learnos.json**. In your running LearnOS, choose **Courses → Import or export → choose a file**. Open **How long is a typical trip? → When one bus is late**, try the four travel times, then open **Show solution** to check your answer. Reading the sample works without a model. To share a variation, change the numbers and explanation in the [course file](examples/typical-trip.learnos.json).
 
