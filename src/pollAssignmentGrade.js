@@ -4,7 +4,7 @@ export function assignmentGradingFailure(result) {
   return result.submission?.feedback_md?.trim() || 'Grading failed. You can retry your submission.';
 }
 
-export function pollAssignmentGrade(read, onResult, onTimeout, { interval = 3000, timeout = 240_000 } = {}) {
+export function pollAssignmentGrade(read, onResult, onTimeout, { interval = 3000, timeout = 240_000, onAccessLost } = {}) {
   const request = new AbortController();
   let active = true;
   let timer = setTimeout(check, interval);
@@ -17,7 +17,12 @@ export function pollAssignmentGrade(read, onResult, onTimeout, { interval = 3000
     let result;
     try {
       result = await read(request.signal);
-    } catch {
+    } catch (error) {
+      if (active && onAccessLost && (error?.status === 401 || error?.status === 403)) {
+        stop();
+        onAccessLost(new Error('You no longer have access to this grade. Sign in and reopen the assignment.'));
+        return;
+      }
       // A transient network failure can recover on the next poll.
     }
     if (!active) return;
@@ -40,7 +45,9 @@ export function pollAssignmentGrade(read, onResult, onTimeout, { interval = 3000
 }
 
 export function waitForAssignmentGrade(read, timeout) {
-  return new Promise(resolve => {
-    pollAssignmentGrade(read, resolve, () => resolve(null), { interval: 2000, timeout });
+  return new Promise((resolve, reject) => {
+    pollAssignmentGrade(read, resolve, () => resolve(null), {
+      interval: 2000, timeout, onAccessLost: reject,
+    });
   });
 }

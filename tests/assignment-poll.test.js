@@ -62,3 +62,13 @@ it('unblocks the assignment screen when its grade request hangs', async () => {
   await expect(outcome).resolves.toBeNull();
   expect(read).toHaveBeenCalledTimes(1);
 });
+
+it.each([401, 403])('stops grading polls when access is denied (%i)', async status => {
+  vi.useFakeTimers();
+  const read = vi.fn().mockRejectedValueOnce({ status: 503 }).mockRejectedValueOnce({ status });
+  const outcome = waitForAssignmentGrade(read, 60_000);
+  const denied = expect(outcome).rejects.toThrow('Sign in and reopen the assignment');
+  await vi.advanceTimersByTimeAsync(60_000);
+  await denied;
+  expect(read).toHaveBeenCalledTimes(2);
+});
