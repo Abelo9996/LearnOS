@@ -455,6 +455,12 @@ function SubmissionPanel({ assignmentId, lessonId, onPassed, quiz }) {
         setState({ status: 'unknown' });
         setError('Grading is taking longer than expected. Reopen this assignment to check its status.');
       },
+      {
+        onAccessLost: error => {
+          setState({ status: 'unknown' });
+          setError(error.message);
+        },
+      },
     );
   }, [assignmentId, waitingForGrade]);
 
