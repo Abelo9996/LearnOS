@@ -5,9 +5,12 @@ export function assignmentGradingFailure(result) {
 }
 
 export function pollAssignmentGrade(read, onResult, onTimeout) {
-  const deadline = Date.now() + 240_000;
   let active = true;
   let timer = setTimeout(check, 3000);
+  const deadline = setTimeout(() => {
+    stop();
+    onTimeout();
+  }, 240_000);
 
   async function check() {
     let result;
@@ -18,16 +21,18 @@ export function pollAssignmentGrade(read, onResult, onTimeout) {
     }
     if (!active) return;
     if (result?.status === 'graded' || result?.status === 'failed') {
+      stop();
       onResult(result);
-    } else if (Date.now() >= deadline) {
-      onTimeout();
     } else {
       timer = setTimeout(check, 3000);
     }
   }
 
-  return () => {
+  function stop() {
     active = false;
     clearTimeout(timer);
-  };
+    clearTimeout(deadline);
+  }
+
+  return stop;
 }

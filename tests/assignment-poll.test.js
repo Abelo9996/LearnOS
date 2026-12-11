@@ -36,3 +36,18 @@ it('keeps a retry message when a stored grading failure has no feedback', () => 
   expect(assignmentGradingFailure({ status: 'failed', submission: { feedback_md: 'Queue unavailable' } })).toBe('Queue unavailable');
   expect(assignmentGradingFailure({ status: 'graded' })).toBeNull();
 });
+
+it('shows a timeout even when the grade request never returns', async () => {
+  vi.useFakeTimers();
+  let finish;
+  const read = vi.fn(() => new Promise(resolve => { finish = resolve; }));
+  const onGrade = vi.fn();
+  const onTimeout = vi.fn();
+  pollAssignmentGrade(read, onGrade, onTimeout);
+  await vi.advanceTimersByTimeAsync(240_000);
+  expect(onTimeout).toHaveBeenCalledTimes(1);
+  finish({ status: 'graded', submission: { grade: 91 } });
+  await vi.advanceTimersByTimeAsync(6000);
+  expect(onGrade).not.toHaveBeenCalled();
+  expect(read).toHaveBeenCalledTimes(1);
+});
