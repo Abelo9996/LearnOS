@@ -1,36 +1,6 @@
-<p align="center">
-  <h1 align="center">🎓 LearnOS</h1>
-  <p align="center"><strong>The Open-Source AI University</strong></p>
-  <p align="center">
-    Pick a subject. Learn it through worked examples, practice, and a tutor who knows the lesson you’re on.
-  </p>
-</p>
+# LearnOS
 
-<p align="center">
-  <a href="https://github.com/Abelo9996/LearnOS/stargazers"><img src="https://img.shields.io/github/stars/Abelo9996/LearnOS?style=for-the-badge&logo=github&color=yellow" alt="Stars"></a>
-  <a href="https://github.com/Abelo9996/LearnOS/network/members"><img src="https://img.shields.io/github/forks/Abelo9996/LearnOS?style=for-the-badge&logo=github&color=blue" alt="Forks"></a>
-  <a href="https://github.com/Abelo9996/LearnOS/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License"></a>
-  <a href="https://github.com/Abelo9996/LearnOS/issues"><img src="https://img.shields.io/github/issues/Abelo9996/LearnOS?style=for-the-badge" alt="Issues"></a>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Node.js-22.13+-339933?style=flat-square&logo=nodedotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white" />
-  <img src="https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black" />
-  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" />
-  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white" />
-  <img src="https://img.shields.io/badge/Claude-D97757?style=flat-square&logo=anthropic&logoColor=white" />
-</p>
-
----
-
-> **Education shouldn't be locked behind logins, paywalls, or a single vendor.**
->
-> LearnOS is an **AI university** you run yourself. Name any subject and it writes you a real course: lessons planned in order, worked examples, practice with solutions, labs that check your code, quizzes checked by an independent examiner, and a tutor that has read the lesson you are on. Run it on your **Claude plan** (through Claude Code) or any model on **OpenRouter**. No accounts, no paywall, no lock-in.
-
----
-
-## 📸 Screenshots
+Local course builder for independent learners. Generate lessons, exercises and quizzes, or import a ready-made course and try one lesson in LearnOS.
 
 <p align="center">
   <img src="docs/screenshots/lesson.png" alt="A lesson with the course outline" width="100%">

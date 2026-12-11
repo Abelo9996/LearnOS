@@ -1,0 +1,46 @@
+name: README presentation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  assets:
+    name: README media
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify published media references
+        run: |
+          python3 - <<'PYMEDIA'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+          import subprocess
+          from urllib.parse import unquote, urlsplit
+
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.urls = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag in ("img", "video", "source"):
+                      values = dict(attrs)
+                      self.urls.extend(values[key] for key in ("src", "poster") if values.get(key))
+
+          readme = Path("README.md").read_text(encoding="utf-8")
+          assets = Assets()
+          assets.feed(readme)
+          assets.urls.extend(re.findall(r"!\[[^\]]*\]\(<?([^\s)>]+)", readme))
+          tracked = set(subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0"))
+          for url in assets.urls:
+              parsed = urlsplit(url)
+              if parsed.scheme or parsed.netloc:
+                  continue
+              name = unquote(parsed.path).removeprefix("./")
+              if name not in tracked:
+                  raise SystemExit(f"README media is missing from Git: {name}")
+          print(f"Checked {len(assets.urls)} README media references.")
+          PYMEDIA
