@@ -2,13 +2,15 @@
 
 Local course builder for independent learners. Generate lessons, exercises and quizzes, or import a ready-made course and try one lesson in LearnOS.
 
-<p align="center">
-  <img src="docs/screenshots/lesson.png" alt="A lesson with the course outline" width="100%">
-  <br><em>A generated lesson: course outline on the left, LaTeX, runnable code, worked examples, practice with folded solutions</em>
-</p>
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/penguins-lesson.png">
+  <img src="docs/workflow.gif" alt="A LearnOS lesson on Palmer Penguins opens the practice question and reveals the worked answer." width="880">
+</picture>
 
-**Try a five-minute lesson.** [Download the bus-trip course](https://raw.githubusercontent.com/Abelo9996/LearnOS/main/examples/typical-trip.learnos.json) and save it as **typical-trip.learnos.json**. In your running LearnOS, choose **Courses → Import or export → choose a file**. Open **How long is a typical trip? → When one bus is late**, try the four travel times, then open **Show solution** to check your answer. Reading the sample works without a model. To share a variation, change the numbers and explanation in the [course file](examples/typical-trip.learnos.json).
+**Try the recorded lesson.** [Download the Palmer Penguins course](https://raw.githubusercontent.com/Abelo9996/LearnOS/main/examples/palmer-penguins.learnos.json). In LearnOS, choose **Courses → Import or export → choose a file**. Open the lesson and press **Show answer** after trying the exercise. It works without a model key. [Start LearnOS locally](#quick-start).
 
+<details>
+<summary>See the course outline and tutor</summary>
 
 <p align="center">
   <img src="docs/screenshots/tutor.png" alt="The tutor beside a lesson" width="100%">
@@ -19,6 +21,8 @@ Local course builder for independent learners. Generate lessons, exercises and q
   <img src="docs/screenshots/course_page.png" alt="A course page" width="100%">
   <br><em>A course: what you will be able to do, what you need first, and one button to the next lesson</em>
 </p>
+
+</details>
 
 ---
 
@@ -53,6 +57,8 @@ LearnOS builds courses for an individual goal and level. See the roles of the cu
 ## 🔬 How a course is made
 
 [🔬 How a course is made in the reference](docs/REFERENCE.md#-how-a-course-is-made).
+
+<a id="quick-start"></a>
 
 ## 🏗️ Quick Start
 
@@ -102,6 +108,8 @@ to a single `.learnos.json` file. Anyone can import it into their own LearnOS an
 the assignments fresh. Grades, submissions, due dates, and progress stay on the original
 install. Older bundles use the instructions saved in the graded lesson.
 File sharing works offline. On import, links are checked and questions start unverified.
+
+**Try a five-minute lesson.** [Download the bus-trip course](https://raw.githubusercontent.com/Abelo9996/LearnOS/main/examples/typical-trip.learnos.json) and save it as **typical-trip.learnos.json**. In your running LearnOS, choose **Courses → Import or export → choose a file**. Open **How long is a typical trip? → When one bus is late**, try the four travel times, then open **Show solution** to check your answer. Reading the sample works without a model. To share a variation, change the numbers and explanation in the [course file](examples/typical-trip.learnos.json).
 
 ## 🔒 Security
 
