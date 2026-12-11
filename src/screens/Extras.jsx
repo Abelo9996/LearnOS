@@ -7,7 +7,7 @@ import { useToast, useModal } from '../App';
 import MarkdownText from '../components/Markdown';
 import ModelPicker from '../components/ModelPicker';
 import CodeEditor from '../components/CodeEditor.jsx';
-import { assignmentGradingFailure } from '../pollAssignmentGrade.js';
+import { assignmentGradingFailure, waitForAssignmentGrade } from '../pollAssignmentGrade.js';
 
 const SECT_MARGIN = 16;
 
@@ -271,16 +271,12 @@ function AssignmentExam({ a, onClose }) {
       await API.submitAssignment(a.id, submission.trim());
       setGradingFailure(null);
       toast('Submitted, the Assessment agent is grading your work…', 'info');
-      let graded = null;
-      for (let i = 0; i < 30; i++) {
-        await new Promise(r => setTimeout(r, 2000));
-        const poll = await API.getAssignmentSubmission(a.id).catch(() => null);
-        if (poll?.status === 'failed') {
-          setGradingFailure(assignmentGradingFailure(poll));
-          return;
-        }
-        if (poll?.status === 'graded') { graded = poll.submission; break; }
+      const poll = await waitForAssignmentGrade(() => API.getAssignmentSubmission(a.id), 60_000);
+      if (poll?.status === 'failed') {
+        setGradingFailure(assignmentGradingFailure(poll));
+        return;
       }
+      const graded = poll?.submission;
       if (graded) {
         let rubric = []; try { rubric = JSON.parse(graded.rubric_json || '[]'); } catch {}
         setFeedback({ grade: graded.grade, feedback_md: graded.feedback_md, rubric });
@@ -439,7 +435,6 @@ const STEP_TYPE_META = {
   short:{ label: 'Short answer',  color: 'oklch(0.74 0.17 220)',  icon: 'book' },
   written:{ label: 'Written',     color: 'oklch(0.74 0.17 220)',  icon: 'book' },
 };
-const stepSleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 function StepAssignment({ a, onClose }) {
   const { add: toast } = useToast();
@@ -492,16 +487,12 @@ function StepAssignment({ a, onClose }) {
       await API.submitAssignmentSteps(a.id, answers);
       setGradingFailure(null);
       toast('Submitted, grading each step…', 'info');
-      let final = null;
-      for (let i = 0; i < 40; i++) {
-        await stepSleep(2000);
-        const poll = await API.getAssignmentSubmission(a.id).catch(() => null);
-        if (poll?.status === 'failed') {
-          setGradingFailure(assignmentGradingFailure(poll));
-          return;
-        }
-        if (poll?.status === 'graded') { final = poll.submission; break; }
+      const poll = await waitForAssignmentGrade(() => API.getAssignmentSubmission(a.id), 80_000);
+      if (poll?.status === 'failed') {
+        setGradingFailure(assignmentGradingFailure(poll));
+        return;
       }
+      const final = poll?.submission;
       if (final) {
         let sr = {}; try { sr = JSON.parse(final.steps_result_json || '{}'); } catch {}
         let rubric = []; try { rubric = JSON.parse(final.rubric_json || '[]'); } catch {}

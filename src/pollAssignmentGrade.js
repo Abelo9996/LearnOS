@@ -4,13 +4,13 @@ export function assignmentGradingFailure(result) {
   return result.submission?.feedback_md?.trim() || 'Grading failed. You can retry your submission.';
 }
 
-export function pollAssignmentGrade(read, onResult, onTimeout) {
+export function pollAssignmentGrade(read, onResult, onTimeout, { interval = 3000, timeout = 240_000 } = {}) {
   let active = true;
-  let timer = setTimeout(check, 3000);
+  let timer = setTimeout(check, interval);
   const deadline = setTimeout(() => {
     stop();
     onTimeout();
-  }, 240_000);
+  }, timeout);
 
   async function check() {
     let result;
@@ -24,7 +24,7 @@ export function pollAssignmentGrade(read, onResult, onTimeout) {
       stop();
       onResult(result);
     } else {
-      timer = setTimeout(check, 3000);
+      timer = setTimeout(check, interval);
     }
   }
 
@@ -35,4 +35,10 @@ export function pollAssignmentGrade(read, onResult, onTimeout) {
   }
 
   return stop;
+}
+
+export function waitForAssignmentGrade(read, timeout) {
+  return new Promise(resolve => {
+    pollAssignmentGrade(read, resolve, () => resolve(null), { interval: 2000, timeout });
+  });
 }
