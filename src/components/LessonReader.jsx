@@ -1,4 +1,4 @@
-import { pollAssignmentGrade } from '../pollAssignmentGrade.js';
+import { assignmentGradingFailure, pollAssignmentGrade } from '../pollAssignmentGrade.js';
 import React from 'react';
 import { I } from './Icons';
 import { Btn } from './UI';
@@ -471,6 +471,7 @@ function SubmissionPanel({ assignmentId, lessonId, onPassed, quiz }) {
   const onEdit = (v) => { setText(v); try { localStorage.setItem(draftKey, v); } catch {} };
 
   const sub = state?.submission;
+  const gradingFailure = assignmentGradingFailure(state);
   const graded = state?.status === 'graded' && !editing;
   const pending = state?.status === 'pending' || busy;
   const passed = graded && sub.grade >= 80;
@@ -503,7 +504,7 @@ function SubmissionPanel({ assignmentId, lessonId, onPassed, quiz }) {
         <div className="submit-pending"><span className="tutor-msg thinking"><span /><span /><span /></span> Grading your work against the rubric. This takes up to a minute.</div>
       ) : (
         <>
-          {state?.status === 'failed' && <div className="tutor-error" style={{ margin: '0 0 10px' }}><MarkdownText text={sub.feedback_md} /></div>}
+          {gradingFailure && <div role="alert" className="tutor-error" style={{ margin: '0 0 10px' }}><MarkdownText text={gradingFailure} /></div>}
           <textarea className="submit-text" rows={12} value={text} onChange={e => onEdit(e.target.value)}
             placeholder="Write your answer here. Markdown works: headings, lists, $LaTeX$, and ``` code blocks." />
           {error && <div className="tutor-error" style={{ margin: '8px 0 0' }}>{error}</div>}
