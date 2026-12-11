@@ -7,6 +7,7 @@ import { useToast, useModal } from '../App';
 import MarkdownText from '../components/Markdown';
 import ModelPicker from '../components/ModelPicker';
 import CodeEditor from '../components/CodeEditor.jsx';
+import { assignmentGradingFailure } from '../pollAssignmentGrade.js';
 
 const SECT_MARGIN = 16;
 
@@ -247,9 +248,11 @@ function AssignmentExam({ a, onClose }) {
     try { draft = localStorage.getItem(storeKey); } catch {}
     if (draft) setSubmission(draft);
     API.getAssignmentSubmission(a.id).then(res => {
-      if (!alive || !res?.submission) return;
+      if (!alive) return;
+      const failure = assignmentGradingFailure(res);
+      if (failure) setGradingFailure(failure);
+      if (!res?.submission) return;
       if (res.submission.body_md && !draft) setSubmission(res.submission.body_md);
-      if (res.status === 'failed') setGradingFailure(res.submission.feedback_md);
       if (res.status === 'graded' && res.submission.grade != null) {
         let rubric = []; try { rubric = JSON.parse(res.submission.rubric_json || '[]'); } catch {}
         setFeedback({ grade: res.submission.grade, feedback_md: res.submission.feedback_md, rubric });
@@ -273,7 +276,7 @@ function AssignmentExam({ a, onClose }) {
         await new Promise(r => setTimeout(r, 2000));
         const poll = await API.getAssignmentSubmission(a.id).catch(() => null);
         if (poll?.status === 'failed') {
-          setGradingFailure(poll.submission?.feedback_md || 'Grading failed. You can retry your submission.');
+          setGradingFailure(assignmentGradingFailure(poll));
           return;
         }
         if (poll?.status === 'graded') { graded = poll.submission; break; }
@@ -454,9 +457,11 @@ function StepAssignment({ a, onClose }) {
     try { draft = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch {}
     if (Object.keys(draft).length) setAnswers(draft);
     API.getAssignmentSubmission(a.id).then(res => {
-      if (!alive || !res?.submission) return;
+      if (!alive) return;
+      const failure = assignmentGradingFailure(res);
+      if (failure) setGradingFailure(failure);
+      if (!res?.submission) return;
       const sub = res.submission;
-      if (res.status === 'failed') setGradingFailure(sub.feedback_md);
       let saved = {}; try { saved = JSON.parse(sub.answers_json || '{}'); } catch {}
       if (Object.keys(saved).length && !Object.keys(draft).length) setAnswers(saved);
       if (res.status === 'graded' && sub.grade != null) {
@@ -492,7 +497,7 @@ function StepAssignment({ a, onClose }) {
         await stepSleep(2000);
         const poll = await API.getAssignmentSubmission(a.id).catch(() => null);
         if (poll?.status === 'failed') {
-          setGradingFailure(poll.submission?.feedback_md || 'Grading failed. You can retry your submission.');
+          setGradingFailure(assignmentGradingFailure(poll));
           return;
         }
         if (poll?.status === 'graded') { final = poll.submission; break; }
