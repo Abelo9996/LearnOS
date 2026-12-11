@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { pollAssignmentGrade } from '../src/pollAssignmentGrade.js';
+import { assignmentGradingFailure, pollAssignmentGrade } from '../src/pollAssignmentGrade.js';
 
 afterEach(() => vi.useRealTimers());
 
@@ -27,4 +27,12 @@ it('continues a pending assignment until the grade arrives once', async () => {
   expect(read).toHaveBeenCalledTimes(2);
   expect(onGrade).toHaveBeenCalledTimes(1);
   expect(onGrade).toHaveBeenCalledWith(grade);
+});
+
+it('keeps a retry message when a stored grading failure has no feedback', () => {
+  const fallback = 'Grading failed. You can retry your submission.';
+  expect(assignmentGradingFailure({ status: 'failed' })).toBe(fallback);
+  expect(assignmentGradingFailure({ status: 'failed', submission: { feedback_md: '  ' } })).toBe(fallback);
+  expect(assignmentGradingFailure({ status: 'failed', submission: { feedback_md: 'Queue unavailable' } })).toBe('Queue unavailable');
+  expect(assignmentGradingFailure({ status: 'graded' })).toBeNull();
 });
