@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { assignmentGradingFailure, pollAssignmentGrade } from '../src/pollAssignmentGrade.js';
+import { assignmentGradingFailure, pollAssignmentGrade, waitForAssignmentGrade } from '../src/pollAssignmentGrade.js';
 
 afterEach(() => vi.useRealTimers());
 
@@ -49,5 +49,14 @@ it('shows a timeout even when the grade request never returns', async () => {
   finish({ status: 'graded', submission: { grade: 91 } });
   await vi.advanceTimersByTimeAsync(6000);
   expect(onGrade).not.toHaveBeenCalled();
+  expect(read).toHaveBeenCalledTimes(1);
+});
+
+it('unblocks the assignment screen when its grade request hangs', async () => {
+  vi.useFakeTimers();
+  const read = vi.fn(() => new Promise(() => {}));
+  const outcome = waitForAssignmentGrade(read, 60_000);
+  await vi.advanceTimersByTimeAsync(60_000);
+  await expect(outcome).resolves.toBeNull();
   expect(read).toHaveBeenCalledTimes(1);
 });
